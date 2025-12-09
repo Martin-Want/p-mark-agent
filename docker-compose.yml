@@ -1,0 +1,43 @@
+services:
+  db:
+    image: ankane/pgvector
+    container_name: pmark-pgvector
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: pmark
+    ports:
+      - "55432:5432"
+    volumes:
+      - pgvector_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: pmark-backend
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      POSTGRES_URL: ${POSTGRES_URL:-postgresql+psycopg://postgres:postgres@db:5432/pmark}
+      VECTOR_COLLECTION: ${VECTOR_COLLECTION:-pmark_documents}
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: pmark-frontend
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+    depends_on:
+      - backend
+    ports:
+      - "3300:3000"
+
+volumes:
+  pgvector_data:
