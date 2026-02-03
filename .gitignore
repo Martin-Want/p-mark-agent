@@ -1,1 +1,13 @@
 .env
+.env.local
+.DS_Store
+
+# Node/Next
+node_modules/
+.next/
+out/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
